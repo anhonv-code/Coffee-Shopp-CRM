@@ -53,7 +53,9 @@ async function main() {
   });
 
   // --- users ---------------------------------------------------------------
-  const pwd = await bcrypt.hash("password123", 10);
+  // SEED_PASSWORD lets a deployment avoid the well-known demo password.
+  const seedPassword = process.env.SEED_PASSWORD || "password123";
+  const pwd = await bcrypt.hash(seedPassword, 10);
   await prisma.user.createMany({
     data: [
       {
@@ -441,7 +443,7 @@ async function main() {
 
   console.log(`✅  Seed complete: 2 branches, 4 users, ${ingSpecs.length} ingredients, ${variants.length} variants, ${orderCounter} historical orders, ${kitchenStates.length} live online orders.`);
   console.log("");
-  console.log("   Login accounts (password: password123):");
+  console.log(`   Login accounts (password: ${process.env.SEED_PASSWORD ? "value of SEED_PASSWORD" : "password123"}):`);
   console.log("   • admin@coffeeshopp.com     (Super Admin — all branches)");
   console.log("   • manager@coffeeshopp.com   (Branch Manager — Siam)");
   console.log("   • barista@coffeeshopp.com   (Barista — Siam)");

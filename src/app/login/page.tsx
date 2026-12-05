@@ -23,11 +23,14 @@ export default async function LoginPage() {
           <LoginForm />
         </div>
 
-        <div className="mt-4 rounded-lg bg-white/60 p-3 text-center text-xs text-coffee-500">
-          Demo accounts (password: <b>password123</b>):
-          <br />
-          admin@ · manager@ · barista@coffeeshopp.com
-        </div>
+        {/* Demo hint is only true for a default dev seed, so hide it in production. */}
+        {process.env.NODE_ENV !== "production" && (
+          <div className="mt-4 rounded-lg bg-white/60 p-3 text-center text-xs text-coffee-500">
+            Demo accounts (password: <b>password123</b>):
+            <br />
+            admin@ · manager@ · barista@coffeeshopp.com
+          </div>
+        )}
       </div>
     </main>
   );
