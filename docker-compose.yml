@@ -1,0 +1,29 @@
+# Production stack: the app plus Caddy for automatic HTTPS.
+# Required environment: AUTH_SECRET, SEED_PASSWORD, APP_DOMAIN.
+services:
+  app:
+    build: https://github.com/anhonv-code/Coffee-Shopp-CRM.git#${APP_GIT_REF:-claude/project-analysis-0fklk3}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/data/prod.db
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+      SEED_PASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD}
+      NEXT_PUBLIC_APP_URL: https://${APP_DOMAIN:?set APP_DOMAIN}
+    volumes:
+      - app-data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${APP_DOMAIN} --to app:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+
+volumes:
+  app-data:
+  caddy-data:
