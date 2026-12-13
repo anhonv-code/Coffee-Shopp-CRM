@@ -31,7 +31,7 @@ export function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
-          defaultValue="password123"
+          defaultValue={process.env.NODE_ENV !== "production" ? "password123" : ""}
           className="input"
           required
         />

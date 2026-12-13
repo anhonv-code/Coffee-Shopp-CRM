@@ -1,0 +1,46 @@
+# Variant used on the Hostinger VPS Docker manager, which does not build
+# images: the app container clones the repo and builds itself on start
+# (about two minutes), then runs the same entrypoint as the Dockerfile.
+# Required environment: APP_GIT_REF, AUTH_SECRET, SEED_PASSWORD, APP_DOMAIN.
+services:
+  app:
+    image: node:20-slim
+    restart: unless-stopped
+    working_dir: /srv
+    command:
+      - sh
+      - -c
+      - >-
+        apt-get update &&
+        apt-get install -y --no-install-recommends git openssl ca-certificates &&
+        rm -rf app &&
+        git clone --depth 1 -b ${APP_GIT_REF} https://github.com/anhonv-code/Coffee-Shopp-CRM.git app &&
+        cd app &&
+        npm ci &&
+        npm run build &&
+        exec ./docker-entrypoint.sh
+    environment:
+      DATABASE_URL: file:/data/prod.db
+      AUTH_SECRET: ${AUTH_SECRET}
+      SEED_PASSWORD: ${SEED_PASSWORD}
+      NEXT_PUBLIC_APP_URL: https://${APP_DOMAIN}
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    volumes:
+      - app-data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${APP_DOMAIN} --to app:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+
+volumes:
+  app-data:
+  caddy-data:

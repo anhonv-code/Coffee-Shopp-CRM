@@ -17,7 +17,7 @@ const NAV = [
 export function Nav() {
   const pathname = usePathname();
   return (
-    <nav className="space-y-1">
+    <nav className="flex gap-1 overflow-x-auto md:block md:space-y-1">
       {NAV.map((item) => {
         const active =
           pathname === item.href || pathname.startsWith(item.href + "/");
@@ -26,7 +26,7 @@ export function Nav() {
             key={item.href}
             href={item.href}
             className={clsx(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors md:gap-3",
               active
                 ? "bg-coffee-600 text-white"
                 : "text-coffee-100 hover:bg-coffee-700/60",
